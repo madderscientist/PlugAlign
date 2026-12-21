@@ -1,0 +1,124 @@
+# Amulet config file. Docs: https://amulet-docs.azurewebsites.net/config_file.html
+# 全量 79 类终版（600,000 训练图 = mixed_79 + mixed_79_p2；15,000 Dev 测试仅来自 mixed_79，严格冻结 mixed_79_p2 的 15,000 盲测集）
+# Qwen/Qwen3.5-9B 方案 B1 从头训练（原始基座 + 扩容 LoRA r=64, alpha=128，共 210.2M 可训练参数 = 2.18%，覆盖全部 365 层 ViT/Merger/DeltaNet/Attn/MLP）
+# 一步到位开启在线 Sim-to-Real 物理+精确几何增强，global_batch=64，20,000 步（2.13 epochs），每 2,000 步存 LoRA 并双轨评 Clean 15k + Stress 1,580（79 类×20）
+description: "From-scratch Qwen/Qwen3.5-9B (LoRA r=64, alpha=128, 210.2M params, Scheme B1 fixed prompt) on 600k 79-family cluttered dataset with online Sim2Real aug -> <STORAGE_ACCOUNT>/<STORAGE_CONTAINER>/exp/train_insert_direction_mixed_79_r64"
+
+target:
+  service: manifold
+  name: <TARGET_CLUSTER>
+  workspace_name: <WORKSPACE_NAME>
+
+environment:
+  registry: <CONTAINER_REGISTRY>
+  image: sig/ubuntu2204-cu126-py312-torch214x:latest
+
+code:
+  local_dir: $CONFIG_DIR/../train
+
+storage:
+  exp_storage:
+    storage_account_name: <STORAGE_ACCOUNT>
+    container_name: <STORAGE_CONTAINER>
+    mount_dir: /mnt/exp
+
+jobs:
+  - name: train_insert_direction_mixed_79_r64
+    tags:
+      - "project:insert-direction"
+      - "job-type:training"
+    sku: NDv4:G8
+    priority: high
+    sla_tier: Premium
+    identity: managed
+    process_count_per_node: 1
+    command: |-
+      set -euo pipefail
+
+      bash setup_train_env.sh /scratch/qwen-venv
+      source /scratch/qwen-venv/bin/activate
+      export PYTHON_EXEC="$$(command -v python)"
+      [[ "$$PYTHON_EXEC" == /scratch/qwen-venv/bin/python ]]
+      python -c "import torch; assert torch.cuda.device_count() == 8"
+
+      REMOTE_DATA_P1=/mnt/exp/dataset_insert_direction/mixed_79
+      REMOTE_DATA_P2A=/mnt/exp/dataset_insert_direction/mixed_79_p2a
+      REMOTE_DATA_P2B=/mnt/exp/dataset_insert_direction/mixed_79_p2b
+      REMOTE_DATA_P2C=/mnt/exp/dataset_insert_direction/mixed_79_p2c
+      MANIFEST_DIR=/mnt/exp/dataset_insert_direction/mixed_79_600k/qwen_b1
+      LOCAL_DATA=/scratch/dataset_mixed_79_600k
+      OUTPUT_DIR=/mnt/exp/exp/train_insert_direction_mixed_79_r64
+      for d in "$$REMOTE_DATA_P1" "$$REMOTE_DATA_P2A" "$$REMOTE_DATA_P2B" "$$REMOTE_DATA_P2C"; do
+        [[ -d "$$d" ]]
+      done
+      P1_SHARDS=$$(find "$$REMOTE_DATA_P1" -maxdepth 1 -name '*.tar.sha256' | wc -l)
+      P2A_SHARDS=$$(find "$$REMOTE_DATA_P2A" -maxdepth 1 -name '*.tar.sha256' | wc -l)
+      P2B_SHARDS=$$(find "$$REMOTE_DATA_P2B" -maxdepth 1 -name '*.tar.sha256' | wc -l)
+      P2C_SHARDS=$$(find "$$REMOTE_DATA_P2C" -maxdepth 1 -name '*.tar.sha256' | wc -l)
+      echo "Verified shards: p1=$$P1_SHARDS/1050, p2a=$$P2A_SHARDS/384, p2b=$$P2B_SHARDS/333, p2c=$$P2C_SHARDS/333"
+      [[ "$$P1_SHARDS" -eq 1050 ]]
+      [[ "$$P2A_SHARDS" -eq 384 ]]
+      [[ "$$P2B_SHARDS" -eq 333 ]]
+      [[ "$$P2C_SHARDS" -eq 333 ]]
+      mkdir -p "$$OUTPUT_DIR" "$$MANIFEST_DIR"
+      [[ -w "$$OUTPUT_DIR" ]]
+
+      export PYTHONUNBUFFERED=1
+      export OMP_NUM_THREADS=4
+      export TOKENIZERS_PARALLELISM=false
+      export TORCH_NCCL_ASYNC_ERROR_HANDLING=1
+      export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+      export HF_HOME=/scratch/huggingface
+
+      # 1. 合并解压 mixed_79 (300k train + 15k dev test) + p2a/p2b/p2c (+300k train; 物理跳过并冻结 p2a 的 15k 盲测集)
+      #    同时严格断言 train/test 配方零重叠并缓存 600k 清单
+      python prepare_qwen_dataset.py \
+        --tar-dir "$$REMOTE_DATA_P1" \
+        --extra-tar-dir "$$REMOTE_DATA_P2A" \
+        --extra-tar-dir "$$REMOTE_DATA_P2B" \
+        --extra-tar-dir "$$REMOTE_DATA_P2C" \
+        --test-only-from-first \
+        --work-dir "$$LOCAL_DATA" \
+        --manifest-dir "$$MANIFEST_DIR" \
+        --workers 16 \
+        --min-train 600000 \
+        --min-test 15000
+
+      # 2. 单进程预下载模型权重并验证 AutoProcessor
+      python -c '
+      from huggingface_hub import snapshot_download
+      from transformers import AutoProcessor
+      snapshot_download("Qwen/Qwen3.5-9B")
+      AutoProcessor.from_pretrained("Qwen/Qwen3.5-9B", local_files_only=True)
+      print("Cached Qwen/Qwen3.5-9B and verified AutoProcessor.")
+      '
+
+      # 3. 8×A100 DDP 从原始 Qwen3.5-9B 基座全新训练（LoRA r=64, alpha=128 = 210.2M params，20,000 步 = 2.13 epoch）
+      #    固定标准 Prompt + 在线 Sim2Real 增强 + 每 2k 步存 LoRA 并评 Clean 15k (含 crowded 切片) + Stress 1,580 (79类×20)
+      python -m torch.distributed.run --standalone --nproc_per_node=8 train_qwen35.py \
+        --model-id Qwen/Qwen3.5-9B \
+        --local-files-only \
+        --train-jsonl "$$LOCAL_DATA/train_qwen.jsonl" \
+        --test-jsonl "$$LOCAL_DATA/test_qwen.jsonl" \
+        --image-root "$$LOCAL_DATA" \
+        --output-dir "$$OUTPUT_DIR" \
+        --aug-profile sim2real \
+        --stress-eval-samples 1580 \
+        --clean-gate 0.960 \
+        --max-steps 20000 \
+        --save-steps 2000 \
+        --batch-size 8 \
+        --eval-batch-size 16 \
+        --grad-accum 1 \
+        --grad-ckpt \
+        --lr 1e-4 \
+        --warmup-steps 400 \
+        --lora-r 64 \
+        --lora-alpha 128 \
+        --num-workers 4
+
+    submit_args:
+      env:
+        MKL_THREADING_LAYER: GNU
+        DATASET_MOUNT_BLOCK_BASED_CACHE_ENABLED: "true"
+        _AZUREML_SINGULARITY_JOB_UAI: <MANAGED_IDENTITY_RESOURCE_ID>

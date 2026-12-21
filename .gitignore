@@ -1,0 +1,37 @@
+# Python / IDE / OS
+__pycache__/
+*.py[cod]
+*$py.class
+*.bak-*
+*.log
+*.tmp
+*.part
+.DS_Store
+.vscode/
+.venv/
+
+# Local caches, generated YAML & Blender QA outputs
+.cache/
+amlt_outputs/
+synth/output/
+output/
+smoke.yaml
+batch.yaml
+configs/local/
+configs/smoke.yaml
+configs/batch.yaml
+
+# Third-party binary assets (downloaded via synth/assets/fetch_assets.py from manifest.json)
+synth/assets/hands/*/
+synth/assets/lighting/*.hdr
+synth/assets/lighting/*.jpg
+
+# Local evaluation artifacts & downloaded LoRAs
+local_eval/
+
+# Downloaded connector reference image pack (large binaries)
+connector_references/
+
+# Local AMLT workspace binding & scanner state
+.amltconfig
+fedramp-scanner.toml

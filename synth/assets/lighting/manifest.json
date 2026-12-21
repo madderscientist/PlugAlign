@@ -1,0 +1,254 @@
+{
+  "blue_metal_plate": {
+    "Diffuse": {
+      "file": "lighting\\blue_metal_plate_Diffuse.jpg",
+      "md5": "a906d0e554596fb76c6969f2f644c5e6",
+      "size": 395923,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\blue_metal_plate_Displacement.jpg",
+      "md5": "0cf1d9b9c5ff797f9574c259ce54b80d",
+      "size": 43795,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_disp_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\blue_metal_plate_Rough.jpg",
+      "md5": "76c3911d8ad2416e4db3104a2ef831c7",
+      "size": 402450,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg"
+    }
+  },
+  "empty_warehouse_01": {
+    "hdri": {
+      "file": "lighting\\empty_warehouse_01_hdri.hdr",
+      "md5": "bc3fa539601289d2a176b5e8d3be1740",
+      "size": 6581920,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr"
+    }
+  },
+  "industrial_workshop_foundry": {
+    "hdri": {
+      "file": "lighting\\industrial_workshop_foundry_hdri.hdr",
+      "md5": "b32ccf18584d284cead88d36ec617c8c",
+      "size": 6636267,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/industrial_workshop_foundry_2k.hdr"
+    }
+  },
+  "machine_shop_01": {
+    "hdri": {
+      "file": "lighting\\machine_shop_01_hdri.hdr",
+      "md5": "ff2f289179b8cdd5f275e4c034634caf",
+      "size": 7004194,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/machine_shop_01_2k.hdr"
+    }
+  },
+  "machine_shop_02": {
+    "hdri": {
+      "file": "lighting\\machine_shop_02_hdri.hdr",
+      "md5": "3f41f9b715922a46dd3f31175d08756e",
+      "size": 6648167,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/machine_shop_02_2k.hdr"
+    }
+  },
+  "metal_plate": {
+    "Bump": {
+      "file": "lighting\\metal_plate_Bump.jpg",
+      "md5": "28e12e7e79fe6b34c802b8890431cbd3",
+      "size": 913193,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_bump_1k.jpg"
+    },
+    "Diffuse": {
+      "file": "lighting\\metal_plate_Diffuse.jpg",
+      "md5": "bd9daf4c04046ca392a38b8df955ed26",
+      "size": 692234,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_diff_1k.jpg"
+    },
+    "Metal": {
+      "file": "lighting\\metal_plate_Metal.jpg",
+      "md5": "d6d59f8873eec1777a0b30985c2534c6",
+      "size": 884738,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_metal_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\metal_plate_Rough.jpg",
+      "md5": "6e1c8672d804b90546a23db621515b16",
+      "size": 775206,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_rough_1k.jpg"
+    }
+  },
+  "metal_plate_02": {
+    "Diffuse": {
+      "file": "lighting\\metal_plate_02_Diffuse.jpg",
+      "md5": "531b7e067dc537e0b3c7962175e04ffd",
+      "size": 625917,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\metal_plate_02_Displacement.jpg",
+      "md5": "3966ec873c42aa035896119bba9e3e3c",
+      "size": 223478,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_disp_1k.jpg"
+    },
+    "Metal": {
+      "file": "lighting\\metal_plate_02_Metal.jpg",
+      "md5": "6ecfe9cdb7e0147c3dd7b49776d4a7d6",
+      "size": 551170,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_metal_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\metal_plate_02_Rough.jpg",
+      "md5": "1fa97d5031aa575656a316bfd404ca4d",
+      "size": 911772,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg"
+    }
+  },
+  "plywood": {
+    "Diffuse": {
+      "file": "lighting\\plywood_Diffuse.jpg",
+      "md5": "8032b768029adffbbfb223dd890102de",
+      "size": 882059,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\plywood_Displacement.jpg",
+      "md5": "21a89c9ceb20d837072513119e157ffc",
+      "size": 621786,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_disp_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\plywood_Rough.jpg",
+      "md5": "d46c674551da8c15b2a82000e22fc60b",
+      "size": 729997,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_rough_1k.jpg"
+    }
+  },
+  "rubber_tiles": {
+    "Diffuse": {
+      "file": "lighting\\rubber_tiles_Diffuse.jpg",
+      "md5": "2a2cc9b5e06639c7fb6cc26c263c00ff",
+      "size": 351085,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rubber_tiles/rubber_tiles_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\rubber_tiles_Displacement.jpg",
+      "md5": "bbecf6ab2815fb8ceaa142467e5f8c44",
+      "size": 151293,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rubber_tiles/rubber_tiles_disp_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\rubber_tiles_Rough.jpg",
+      "md5": "d6b5978530f81121c2e9812c4732d8b0",
+      "size": 590975,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rubber_tiles/rubber_tiles_rough_1k.jpg"
+    }
+  },
+  "rusty_metal_02": {
+    "Diffuse": {
+      "file": "lighting\\rusty_metal_02_Diffuse.jpg",
+      "md5": "476bff9959bc727bd4b83c0a9ac4aeaa",
+      "size": 564932,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\rusty_metal_02_Displacement.jpg",
+      "md5": "85b632db77701153c983f16d451c650d",
+      "size": 197854,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_disp_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\rusty_metal_02_Rough.jpg",
+      "md5": "75551ad404e29489f9b75876da95a13a",
+      "size": 135023,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_rough_1k.jpg"
+    }
+  },
+  "rusty_painted_metal": {
+    "Diffuse": {
+      "file": "lighting\\rusty_painted_metal_Diffuse.jpg",
+      "md5": "3846f5567b6e7985b275a6b3867a648f",
+      "size": 471866,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\rusty_painted_metal_Displacement.jpg",
+      "md5": "3a5bd3f47c7937a25a77eef987986ee3",
+      "size": 190269,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_disp_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\rusty_painted_metal_Rough.jpg",
+      "md5": "4d1a17deece24665d877f818b59b7d38",
+      "size": 318766,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_painted_metal/rusty_painted_metal_rough_1k.jpg"
+    }
+  },
+  "skylit_garage": {
+    "hdri": {
+      "file": "lighting\\skylit_garage_hdri.hdr",
+      "md5": "b3fe7c1acd9f060c9b9cc651633fc550",
+      "size": 6741275,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/skylit_garage_2k.hdr"
+    }
+  },
+  "small_workshop": {
+    "hdri": {
+      "file": "lighting\\small_workshop_hdri.hdr",
+      "md5": "49729aaea6f3328d8264fb7010f3852c",
+      "size": 6755781,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/small_workshop_2k.hdr"
+    }
+  },
+  "studio_small_03": {
+    "hdri": {
+      "file": "lighting\\studio_small_03_hdri.hdr",
+      "md5": "ec6591c2a18e9bbb27206b99b28dade5",
+      "size": 6673807,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_03_2k.hdr"
+    }
+  },
+  "unfinished_office_night": {
+    "hdri": {
+      "file": "lighting\\unfinished_office_night_hdri.hdr",
+      "md5": "9cb779ebcc8773d015b56e71e6c10883",
+      "size": 5813789,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/unfinished_office_night_2k.hdr"
+    }
+  },
+  "university_workshop": {
+    "hdri": {
+      "file": "lighting\\university_workshop_hdri.hdr",
+      "md5": "4f89885623f62a6ca461634c36859c4c",
+      "size": 6677550,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/university_workshop_2k.hdr"
+    }
+  },
+  "vintage_measuring_lab": {
+    "hdri": {
+      "file": "lighting\\vintage_measuring_lab_hdri.hdr",
+      "md5": "0e50df8fe70d0c744c2214f3856804a2",
+      "size": 6465492,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/vintage_measuring_lab_2k.hdr"
+    }
+  },
+  "wood_table_worn": {
+    "Diffuse": {
+      "file": "lighting\\wood_table_worn_Diffuse.jpg",
+      "md5": "8c71f701f70fef34b87fb7c8742ad0a5",
+      "size": 761543,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_diff_1k.jpg"
+    },
+    "Displacement": {
+      "file": "lighting\\wood_table_worn_Displacement.jpg",
+      "md5": "14928e7895d7a1236e933d3301ff750d",
+      "size": 541626,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_disp_1k.jpg"
+    },
+    "Rough": {
+      "file": "lighting\\wood_table_worn_Rough.jpg",
+      "md5": "1e068051a440933d9d054dc6614f950f",
+      "size": 655232,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_rough_1k.jpg"
+    }
+  }
+}

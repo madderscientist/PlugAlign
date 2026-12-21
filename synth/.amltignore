@@ -1,0 +1,10 @@
+output/
+__pycache__/
+*.pyc
+*.bak-*
+*.log
+*.out
+*.part
+assets/hands/*/
+assets/lighting/*.hdr
+assets/lighting/*.jpg

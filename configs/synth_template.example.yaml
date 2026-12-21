@@ -1,0 +1,50 @@
+# Amulet config file. Docs: https://amulet-docs.azurewebsites.net/config_file.html
+# Site-specific preset (<TARGET_CLUSTER> / <WORKSPACE_NAME> / <STORAGE_ACCOUNT>/<STORAGE_CONTAINER>) — adapt target/storage/UAI for other workspaces.
+# 提交（仓库根目录）: micromamba run -n amlt amlt run configs/local/synth_template.yaml <实验名> -y -d "<说明>"
+description: Wrist camera insertion dataset synthesis, <TARGET_CLUSTER> 8xA100-40GB Premium -> <STORAGE_ACCOUNT>/<STORAGE_CONTAINER>/dataset_insert_direction
+
+target:
+  service: manifold
+  name: <TARGET_CLUSTER>
+  workspace_name: <WORKSPACE_NAME>
+
+environment:
+  # 组自维护最新合规镜像（SFI 要求新作业一律使用 :latest）
+  registry: <CONTAINER_REGISTRY>
+  image: sig/ubuntu2204-cu126-py312-torch214x:latest
+
+code:
+  local_dir: $CONFIG_DIR/../synth
+
+storage:
+  exp_storage:
+    storage_account_name: <STORAGE_ACCOUNT>
+    container_name: <STORAGE_CONTAINER>
+    mount_dir: /mnt/exp
+
+jobs:
+  - name: insert-g000
+    tags:
+      - "project:insert-direction"
+      - "job-type:data-generation"
+    sku: NDv4:G8
+    priority: high
+    sla_tier: Premium
+    identity: managed
+    process_count_per_node: 1
+    command: |-
+      set -euo pipefail
+      OUTPUT_DIR=/mnt/exp/dataset_insert_direction
+      mkdir -p "$$OUTPUT_DIR"
+      [[ -w "$$OUTPUT_DIR" ]]
+      export OUTPUT_DIR
+      bash amlt/run.sh 0 --groups 1 --views-per-scene 15 --out "$$OUTPUT_DIR"
+    submit_args:
+      env:
+        MKL_THREADING_LAYER: GNU
+        NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
+        DATASET_MOUNT_BLOCK_BASED_CACHE_ENABLED: "true"
+        DATASET_MOUNT_CACHE_SIZE: "4GB"
+        DATASET_MOUNT_FILE_CACHE_PRUNE_THRESHOLD: "0.8"
+        DATASET_MOUNT_FILE_CACHE_PRUNE_TARGET: "0.5"
+        _AZUREML_SINGULARITY_JOB_UAI: <MANAGED_IDENTITY_RESOURCE_ID>

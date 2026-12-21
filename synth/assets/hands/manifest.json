@@ -1,0 +1,207 @@
+[
+  {
+    "file": "franka_emika_panda/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/franka_emika_panda/LICENSE",
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "file": "franka_emika_panda/hand.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/franka_emika_panda/hand.xml",
+    "sha256": "d2a6539d0fd7c55c75c14f11c78f04505ee33f31d93e6112e3ad7120e5ee786a"
+  },
+  {
+    "file": "franka_emika_panda/assets/finger_0.obj",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/franka_emika_panda/assets/finger_0.obj",
+    "sha256": "215098c0fcdf7192f6c503a37cf49e3efecf8a9e1320f02b17c5584d89cc5b2c"
+  },
+  {
+    "file": "franka_emika_panda/assets/finger_1.obj",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/franka_emika_panda/assets/finger_1.obj",
+    "sha256": "cf239e9aca26bba09dbbf1c544c47d87cfc9a2f0637c8bb786af750b6d4eca44"
+  },
+  {
+    "file": "aloha/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/LICENSE",
+    "sha256": "21868447315ac2b10e592d08958c1035b19a32cf39e9165b23033f68390098cb"
+  },
+  {
+    "file": "aloha/aloha.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/aloha.xml",
+    "sha256": "e4810a8ada3aeb7c245d524327e803657e9c8c980386041a6fef2c2ed99fe5bf"
+  },
+  {
+    "file": "aloha/assets/vx300s_8_custom_finger_left.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/assets/vx300s_8_custom_finger_left.stl",
+    "sha256": "5853af5b66dd9fc954b6705a883d8569c96536d86775d094f3670befaff67a93"
+  },
+  {
+    "file": "aloha/assets/vx300s_8_custom_finger_right.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/aloha/assets/vx300s_8_custom_finger_right.stl",
+    "sha256": "9a1bbd942b887f27e2680b4c99dd3b3d2f73578fa9a87cc0f4dd1da3cf88b2e2"
+  },
+  {
+    "file": "ufactory_lite6/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/LICENSE",
+    "sha256": "4fe659325706d0fc41592c8743d085a0bdf778056249f2a108943d22be916fb2"
+  },
+  {
+    "file": "ufactory_lite6/lite6_gripper_wide.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/lite6_gripper_wide.xml",
+    "sha256": "3ef9fb392e504949797b6d77557148b32623098ee7206e05273fdd4b2199f2ff"
+  },
+  {
+    "file": "ufactory_lite6/lite6_gripper_narrow.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/lite6_gripper_narrow.xml",
+    "sha256": "f2ecb61b8c2bf87bbad2e53a8f6e4d45b6b6aae5ae70de47ef34503a7f7e2dd4"
+  },
+  {
+    "file": "ufactory_lite6/assets/visual/gripper_lite_left_finger_wide.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/assets/visual/gripper_lite_left_finger_wide.stl",
+    "sha256": "ec6b308915e25beb11e38e45f68c16d3386a318b629406b32dec0f16697edc95"
+  },
+  {
+    "file": "ufactory_lite6/assets/visual/gripper_lite_left_finger_narrow.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/assets/visual/gripper_lite_left_finger_narrow.stl",
+    "sha256": "4c064e68c7a23865495ec5b3d7b4813759afb20f8f63d20c9ddd60bebe1cc799"
+  },
+  {
+    "file": "ufactory_lite6/assets/visual/gripper_lite_right_finger_wide.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/assets/visual/gripper_lite_right_finger_wide.stl",
+    "sha256": "31814642efc7cea974d4106088c29483d9ce50f49eed92507aea37b59b469302"
+  },
+  {
+    "file": "ufactory_lite6/assets/visual/gripper_lite_right_finger_narrow.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_lite6/assets/visual/gripper_lite_right_finger_narrow.stl",
+    "sha256": "a2d69e2903802dd65dcea5a995262f8d5de5011b65040a12d772c88115614588"
+  },
+  {
+    "file": "ufactory_xarm7/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_xarm7/LICENSE",
+    "sha256": "4fe659325706d0fc41592c8743d085a0bdf778056249f2a108943d22be916fb2"
+  },
+  {
+    "file": "ufactory_xarm7/hand.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_xarm7/hand.xml",
+    "sha256": "2b404c4470c7998003f573cfc90c4fb513ef1b4d34b2fddccecbd3ef4a0e91a2"
+  },
+  {
+    "file": "ufactory_xarm7/assets/left_finger.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_xarm7/assets/left_finger.stl",
+    "sha256": "a44756eb72f9c214cb37e61dc209cd7073fdff3e4271a7423476ef6fd090d2d4"
+  },
+  {
+    "file": "ufactory_xarm7/assets/right_finger.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/ufactory_xarm7/assets/right_finger.stl",
+    "sha256": "c5dee87c7f37baf554b8456ebfe0b3e8ed0b22b8938bd1add6505c2ad6d32c7d"
+  },
+  {
+    "file": "pal_tiago/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/pal_tiago/LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  {
+    "file": "pal_tiago/tiago.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/pal_tiago/tiago.xml",
+    "sha256": "84e031e83424c71bb5ae858947503a6eed72a63c569f85d562e8ce537bea93a1"
+  },
+  {
+    "file": "pal_tiago/assets/gripper/gripper_finger_link.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/pal_tiago/assets/gripper/gripper_finger_link.stl",
+    "sha256": "49c43b68c72d3d510e231ec5b42ffe99de6b164874e5f79a7ab66d634373bb58"
+  },
+  {
+    "file": "trossen_vx300s/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_vx300s/LICENSE",
+    "sha256": "21868447315ac2b10e592d08958c1035b19a32cf39e9165b23033f68390098cb"
+  },
+  {
+    "file": "trossen_vx300s/vx300s.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_vx300s/vx300s.xml",
+    "sha256": "675a04490b6d540ec8335aacf245edaecdba9ae793e9a734f1c96461d5bb770e"
+  },
+  {
+    "file": "trossen_vx300s/assets/vx300s_10_gripper_finger.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_vx300s/assets/vx300s_10_gripper_finger.stl",
+    "sha256": "a4baacd9a64df1be60ea5e98f50f3c660e1b7a1fe9684aace6004c5058c09483"
+  },
+  {
+    "file": "trossen_wxai/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_wxai/LICENSE",
+    "sha256": "110a998ebd9a901d31173892d43224f8f59f12ebfd6398b9f3dea0ee9a01ab16"
+  },
+  {
+    "file": "trossen_wxai/wxai_follower.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_wxai/wxai_follower.xml",
+    "sha256": "5e06eaadeb24e5740145db401475da4b4f9b56d3f0961cfdd550c8eab91ec01d"
+  },
+  {
+    "file": "trossen_wxai/assets/meshes/wxai/gripper_left.obj",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_wxai/assets/meshes/wxai/gripper_left.obj",
+    "sha256": "75398b7e4d60eaea778c57ea3627ca0d55ebc6ea0e1b0aa87cad605199cf24da"
+  },
+  {
+    "file": "trossen_wxai/assets/meshes/wxai/gripper_right.obj",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/trossen_wxai/assets/meshes/wxai/gripper_right.obj",
+    "sha256": "f98f684ac8811c00a72963aa0160184ab2bd6c33648b8702889ad495bb6800bf"
+  },
+  {
+    "file": "rainbow_robotics_rby1/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/rainbow_robotics_rby1/LICENSE",
+    "sha256": "b8806955780f26ee80dbb5662fbf637a860d26bffd68298f0c2d222e38bab41f"
+  },
+  {
+    "file": "rainbow_robotics_rby1/rby1a_1.2.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/rainbow_robotics_rby1/rby1a_1.2.xml",
+    "sha256": "7a8f80dd827c15e6691f78faf5cb1fd0c6f96cb567e25ac7d3db233dfbe33620"
+  },
+  {
+    "file": "rainbow_robotics_rby1/assets/EE_FINGER_0.obj",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/rainbow_robotics_rby1/assets/EE_FINGER_0.obj",
+    "sha256": "b9fa737a1a58c04b4ccc5629022d020ecdd1614e2b9f5dca6c3756e0c802d3d4"
+  },
+  {
+    "file": "rainbow_robotics_rby1/assets/EE_FINGER_1.obj",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/rainbow_robotics_rby1/assets/EE_FINGER_1.obj",
+    "sha256": "1e1716f93d8c36cd7babfb13ddb35c2d311030d178527fefa909624220aba3e0"
+  },
+  {
+    "file": "umi_gripper/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/umi_gripper/LICENSE",
+    "sha256": "304e99a48271e10820f71a1b86ef395c06c100d7f68dd1d308790d1064fc4d41"
+  },
+  {
+    "file": "umi_gripper/umi_gripper.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/umi_gripper/umi_gripper.xml",
+    "sha256": "12b6bbd5e94758164141d54417cad9cde6acdc073311c7c9657dca1ae3fde6ec"
+  },
+  {
+    "file": "umi_gripper/assets/left_finger.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/umi_gripper/assets/left_finger.stl",
+    "sha256": "142a917051f92f449f12c58ce16299547459f2936d78acb2f723e640c1356301"
+  },
+  {
+    "file": "umi_gripper/assets/right_finger.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/umi_gripper/assets/right_finger.stl",
+    "sha256": "720a15851c3e4110cc66f62341843e3a9c16b561717d2d4807611ab3f1a7dbaa"
+  },
+  {
+    "file": "robotiq_2f85/LICENSE",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/robotiq_2f85/LICENSE",
+    "sha256": "3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316"
+  },
+  {
+    "file": "robotiq_2f85/2f85.xml",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/robotiq_2f85/2f85.xml",
+    "sha256": "d48aca5f9151798ffd38111ce4e8b2081f3ec2d4f525161b33643451580010de"
+  },
+  {
+    "file": "robotiq_2f85/assets/pad.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/robotiq_2f85/assets/pad.stl",
+    "sha256": "4af1fa8d9bb285abecbf5dfc88e74cb30f059a7a074c2030dc35e9ee4316019d"
+  },
+  {
+    "file": "robotiq_2f85/assets/silicone_pad.stl",
+    "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/c78175e250ba36b0c131b8886bdce64eb77bb22a/robotiq_2f85/assets/silicone_pad.stl",
+    "sha256": "ca20c0fa61e6d3ce7b04bed25360e048e31dfd88ace04187aa6d9e8f4ca3fd0f"
+  }
+]

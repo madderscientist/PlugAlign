@@ -1,0 +1,10 @@
+amlt_outputs/
+.tmp_bench/
+output/
+__pycache__/
+*.pyc
+*.out
+*.log
+*.bak-*
+smoke.yaml
+batch.yaml
