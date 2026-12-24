@@ -1,10 +1,10 @@
 # Amulet config file. Docs: https://amulet-docs.azurewebsites.net/config_file.html
 # 全量 79 类终版 Part 2 三路并行合成（3 × NDv4:G8 = 24×A100 同时运行于 <TARGET_CLUSTER_BASIC> Basic 队列）：
-#   p2a: 100,200 train (334 shards) + 15,000 frozen blind test (50 shards) -> mixed_79_p2a/
-#   p2b:  99,900 train (333 shards)                                        -> mixed_79_p2b/
-#   p2c:  99,900 train (333 shards)                                        -> mixed_79_p2c/
+#   p2a: mixed_79_p2/train_0000–0333 + test_0000–0049 (frozen blind)
+#   p2b: mixed_79_p2/train_0334–0666
+#   p2c: mixed_79_p2/train_0667–0999
 # 合计恰好 +300,000 train + 15,000 冻结盲测，与 <TARGET_CLUSTER> 上的 p1 (300k train + 15k dev) 合并构成 600k train。
-description: "Parallel 3x8-A100 synthesis of 79-family dataset Part 2 (+300k train + 15k frozen blind test across mixed_79_p2a/b/c) on <TARGET_CLUSTER_BASIC>"
+description: "Parallel 3x8-A100 synthesis of 79-family dataset Part 2 (+300k train + 15k frozen blind test in mixed_79_p2) on <TARGET_CLUSTER_BASIC>"
 
 target:
   service: manifold
@@ -37,10 +37,10 @@ jobs:
     command: |-
       set -euo pipefail
       OUTPUT_DIR=/mnt/exp/dataset_insert_direction
-      mkdir -p "$$OUTPUT_DIR/mixed_79_p2a"
-      [[ -w "$$OUTPUT_DIR/mixed_79_p2a" ]]
+      mkdir -p "$$OUTPUT_DIR/mixed_79_p2"
+      [[ -w "$$OUTPUT_DIR/mixed_79_p2" ]]
       export OUTPUT_DIR
-      bash amlt/run.sh 0 --train-frames 100200 --test-frames 15000 --shard-size 300 --views-per-scene 15 --upload-workers 2 --subdir mixed_79_p2a --out "$$OUTPUT_DIR"
+      bash amlt/run.sh 0 --train-shard-start 0 --train-frames 100200 --test-frames 15000 --shard-size 300 --views-per-scene 15 --upload-workers 2 --subdir mixed_79_p2 --out "$$OUTPUT_DIR"
     submit_args:
       env:
         MKL_THREADING_LAYER: GNU
@@ -63,10 +63,10 @@ jobs:
     command: |-
       set -euo pipefail
       OUTPUT_DIR=/mnt/exp/dataset_insert_direction
-      mkdir -p "$$OUTPUT_DIR/mixed_79_p2b"
-      [[ -w "$$OUTPUT_DIR/mixed_79_p2b" ]]
+      mkdir -p "$$OUTPUT_DIR/mixed_79_p2"
+      [[ -w "$$OUTPUT_DIR/mixed_79_p2" ]]
       export OUTPUT_DIR
-      bash amlt/run.sh 0 --train-frames 99900 --test-frames 0 --shard-size 300 --views-per-scene 15 --upload-workers 2 --subdir mixed_79_p2b --out "$$OUTPUT_DIR"
+      bash amlt/run.sh 0 --train-shard-start 334 --train-frames 99900 --test-frames 0 --shard-size 300 --views-per-scene 15 --upload-workers 2 --subdir mixed_79_p2 --out "$$OUTPUT_DIR"
     submit_args:
       env:
         MKL_THREADING_LAYER: GNU
@@ -89,10 +89,10 @@ jobs:
     command: |-
       set -euo pipefail
       OUTPUT_DIR=/mnt/exp/dataset_insert_direction
-      mkdir -p "$$OUTPUT_DIR/mixed_79_p2c"
-      [[ -w "$$OUTPUT_DIR/mixed_79_p2c" ]]
+      mkdir -p "$$OUTPUT_DIR/mixed_79_p2"
+      [[ -w "$$OUTPUT_DIR/mixed_79_p2" ]]
       export OUTPUT_DIR
-      bash amlt/run.sh 0 --train-frames 99900 --test-frames 0 --shard-size 300 --views-per-scene 15 --upload-workers 2 --subdir mixed_79_p2c --out "$$OUTPUT_DIR"
+      bash amlt/run.sh 0 --train-shard-start 667 --train-frames 99900 --test-frames 0 --shard-size 300 --views-per-scene 15 --upload-workers 2 --subdir mixed_79_p2 --out "$$OUTPUT_DIR"
     submit_args:
       env:
         MKL_THREADING_LAYER: GNU

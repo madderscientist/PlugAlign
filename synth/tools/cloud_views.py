@@ -316,8 +316,10 @@ def main():
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--fixed-scene", action="store_true", help="Fixed plug, carrier, gripper, and lighting; vary camera and pose only")
     p.add_argument("--scene-seed", type=int, default=489, help="Fixed scene lighting/material seed")
-    p.add_argument("--train-frames", type=int, default=0, help="Explicit train frame count (used with --fixed-scene)")
-    p.add_argument("--test-frames", type=int, default=0, help="Explicit test frame count (used with --fixed-scene)")
+    p.add_argument("--train-frames", type=int, default=0, help="Number of training frames for this job")
+    p.add_argument("--test-frames", type=int, default=0, help="Number of test frames for this job")
+    p.add_argument("--train-shard-start", type=int, default=0,
+                   help="First shard ID for --train-frames; test shards still start at zero")
     p.add_argument("--shard-size", type=int, default=300, help="Frames per shard when using --train-frames/--test-frames")
     p.add_argument("--workers", type=int, default=0, help="persistent Blender workers per GPU; 0 = auto")
     p.add_argument("--views-per-scene", type=int, default=15, help="views rendered per built scene")
@@ -337,6 +339,8 @@ def main():
         p.error("Set --out / OUTPUT_DIR / AMLT_OUTPUT_DIR; group range 0..999; workers 0..8")
     if args.views_per_scene < 1 or args.shard_size < 1:
         p.error("--views-per-scene and --shard-size must be >= 1")
+    if args.train_shard_start < 0 or (args.train_shard_start and (args.smoke or args.train_frames <= 0)):
+        p.error("--train-shard-start must be nonnegative and requires --train-frames outside smoke mode")
 
     job_seed = secrets.token_hex(16)
     os.environ["INSERT_JOB_SEED"] = job_seed
@@ -359,7 +363,7 @@ def main():
     elif args.train_frames > 0 or args.test_frames > 0:
         tasks = []
         for split, total_n in (("test", args.test_frames), ("train", args.train_frames)):
-            shard_id = 0
+            shard_id = args.train_shard_start if split == "train" else 0
             rem = total_n
             while rem > 0:
                 n = min(args.shard_size, rem)

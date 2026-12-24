@@ -30,7 +30,7 @@ python3 synth/tools/export_qwen.py /tmp/connector_check/GB2099_CN --verify-only
 python3 synth/tools/review_connectors.py --out /tmp/cn_macro --carrier cn_strip --grasp-axis x --plug-style plain --view narrow GB2099_CN
 ~~~
 
-已有输出使用 `--existing` 重新验标和制图。每个类别的 `images/` 是未画标记的输入；`keypoints.jpg` 是审阅用的拼图。绿色圆圈对应 `tip_px`，红色十字对应 `target_px`。二者是接触平面中两个**轴心**的投影。原始相机参数和毫米位姿保存在 `truth.jsonl`；正式 Qwen3.5-9B Scheme B1 训练清单由 `train/prepare_qwen_dataset.py` 从 `truth.jsonl` 转换生成（`export_qwen.py` 的 `qwen.jsonl` 为早期 `dx/dy` 兼容格式，建议验收时使用 `--verify-only`）。
+已有输出使用 `--existing` 重新验标和制图。每个类别的 `images/` 是未画标记的输入；`keypoints.jpg` 是审阅用的拼图。绿色圆圈对应 `tip_px`，红色十字对应 `target_px`。二者是接触平面中两个**轴心**的投影。原始相机参数和毫米位姿保存在 `truth.jsonl`。本地 `export_qwen.py --verify` 调用[训练清单生成器](../train/prepare_qwen_dataset.py)，生成原版 2B Box 照片角序的 `qwen.jsonl`；`--verify-only` 只校验，不写文件。
 
 ## 密集多孔场景
 

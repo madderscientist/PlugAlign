@@ -14,6 +14,9 @@ from export_qwen import project, verify_row
 
 CODE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CODE/'src'))
+sys.path.insert(0, str(CODE.parent/'train'))
+from box_task import target_json
+from socket_quad import quad_center
 import recipes as r
 from direction import DIRECTIONAL, GRASP_SIDE, PLUG_FEATURES
 from pose_a2 import ANGLES, PIXELS
@@ -111,10 +114,11 @@ def inspect(folder, allowed):
             index = row[field]
             check(type(index) is int and 0 <= index < len(edges)-1 and edges[index] <= value < edges[index+1],
                   f"Wrong {field} for {value:g}: {folder/row['image']}")
-        dx, dy = map(round, row['delta_1000'])
-        action = dict(dx=dx, dy=dy, yaw_deg=round(row['yaw_deg']))
-        check(sample['image']==row['image'] and json.loads(sample['conversations'][-1]['value'])==action,
-              f"Action differs from truth: {folder/row['image']}")
+        label = sample['meta']
+        check(sample['image']==row['image'] and sample['target']==target_json(label) and
+              all(label[key]==row[key] for key in ('tip_px','target_px','resolution','yaw_deg')) and
+              math.dist(quad_center(label['socket_quad_px']),row['target_px']) < .005,
+              f"Box label differs from truth: {folder/row['image']}")
         check(row['resolution']==[640,480] and row['symmetry_order']==r.SYMMETRY[k], str(folder))
         if row['carrier']=='cn_strip':
             check(len(row['other_socket_centers_mm'])+row.get('occupied_neighbors',0)==5, 'Missing adjacent CN groups')

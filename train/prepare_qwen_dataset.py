@@ -1,5 +1,6 @@
-"""Unpack raw synthesis shards (.tar) to local scratch and build/cache B1 Qwen3.5-VL jsonl manifests."""
+"""Unpack synthesis shards and cache the original 2B Box manifests."""
 import argparse
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -8,29 +9,13 @@ import shutil
 import tarfile
 import time
 
-SCHEMA_VERSION = "b1-v2"
+from box_task import IMAGE_QUAD_PROMPT, SYSTEM_PROMPT, target_json
+from socket_quad import OPENING_SIDE_MM, project_opening
 
-SYSTEM_PROMPT = (
-    "You are a robotic wrist-camera visual alignment estimator. "
-    "Output ONLY a single compact JSON object with no explanation or markdown."
-)
-
-USER_PROMPT = (
-    "Wrist-camera view of a plug contacting a mounting panel. "
-    "On a 1000x1000 normalized image grid (origin top-left, +x right, +y down), "
-    "localize the plug contact tip center and the matching socket center, "
-    "and estimate the in-plane yaw rotation required to align the plug with the socket.\n"
-    'Output ONLY JSON: {"plug":[x,y],"socket":[x,y],"yaw_deg":int}\n'
-    "- plug, socket: integer [x, y] coordinates in [0, 1000]\n"
-    "- yaw_deg: integer rotation in degrees ([-45, 45]), CCW positive when facing the panel from outside."
-)
+SCHEMA_VERSION = "image-quad-v2"
 
 
-def _clamp_1000(val):
-    return max(0, min(1000, round(val)))
-
-
-def _sha256_file(path: Path) -> str:
+def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(4 * 1024 * 1024), b""):
@@ -50,12 +35,7 @@ def _collect_tar_shards(tar_dir: Path):
 
 
 def _dataset_fingerprint(shards, extra_tag: str = "") -> str:
-    h = hashlib.sha256()
-    h.update(SCHEMA_VERSION.encode("utf8"))
-    h.update(SYSTEM_PROMPT.encode("utf8"))
-    h.update(USER_PROMPT.encode("utf8"))
-    if extra_tag:
-        h.update(extra_tag.encode("utf8"))
+    h = hashlib.sha256(extra_tag.encode("utf8"))
     for p, expected_sha in shards:
         h.update(f"{p.name}:{expected_sha}\n".encode("utf8"))
     return h.hexdigest()
@@ -70,37 +50,77 @@ def _recipe_tuple(row: dict):
     return None
 
 
-def build_b1_sample(row, shard_dir: Path, root_dir: Path):
-    w, h = row["resolution"]
-    plug = [_clamp_1000(row["tip_px"][0] / w * 1000.0), _clamp_1000(row["tip_px"][1] / h * 1000.0)]
-    socket = [_clamp_1000(row["target_px"][0] / w * 1000.0), _clamp_1000(row["target_px"][1] / h * 1000.0)]
-    yaw = float(row["yaw_deg"])
-    if row.get("family") == "Hex":
-        yaw = (yaw + 30.0) % 60.0 - 30.0
-    target = {"plug": plug, "socket": socket, "yaw_deg": round(yaw)}
+def build_sample(row, shard_dir: Path, root_dir: Path):
     img_abs = (shard_dir / row["image"]).resolve()
     if not img_abs.is_file():
         raise FileNotFoundError(f"Missing image: {img_abs}")
     img_rel = img_abs.relative_to(root_dir.resolve()).as_posix()
+    meta = {
+        "resolution": row["resolution"],
+        "tip_px": row["tip_px"],
+        "target_px": row["target_px"],
+        "socket_quad_px": project_opening(row),
+        "yaw_deg": float(row["yaw_deg"]),
+        "family": row["family"],
+        "view_mode": row.get("view_mode", "standard"),
+        "pixel_bin": row.get("pixel_bin", -1),
+        "angle_bin": row.get("angle_bin", -1),
+        "occupied_neighbors": int(row.get("occupied_neighbors", 0)),
+        "total_neighbors": int(row.get("total_neighbors", 0)),
+    }
+    if "visible_rim" in row:
+        meta["visible_rim"] = row["visible_rim"]
     return {
         "image": img_rel,
         "system": SYSTEM_PROMPT,
-        "prompt": USER_PROMPT,
-        "target": json.dumps(target, separators=(",", ":")),
-        "meta": {
-            "resolution": [w, h],
-            "tip_px": row["tip_px"],
-            "target_px": row["target_px"],
-            "delta_px": row["delta_px"],
-            "yaw_deg": yaw,
-            "family": row.get("family", ""),
-            "view_mode": row.get("view_mode", "standard"),
-            "pixel_bin": row.get("pixel_bin", -1),
-            "angle_bin": row.get("angle_bin", -1),
-            "occupied_neighbors": int(row.get("occupied_neighbors", 0)),
-            "total_neighbors": int(row.get("total_neighbors", 0)),
-        },
+        "prompt": IMAGE_QUAD_PROMPT,
+        "target": target_json(meta),
+        "meta": meta,
     }
+
+
+def load_manifest(path: Path, max_samples: int = 0):
+    rows = []
+    with path.open(encoding="utf8") as stream:
+        for line_no, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            # Don't replicate the fixed prompt in every DataLoader worker.
+            if (row.pop("system", None) != SYSTEM_PROMPT or row.pop("prompt", None) != IMAGE_QUAD_PROMPT
+                    or "socket_quad_px" not in row["meta"] or row["target"] != target_json(row["meta"])):
+                raise ValueError(f"Expected an original image-quad sample at {path}:{line_no}")
+            rows.append(row)
+            if max_samples and len(rows) == max_samples:
+                break
+    if not rows:
+        raise ValueError(f"Empty manifest: {path}")
+    return rows
+
+
+def make_stratified_subset(rows, n_samples, rng):
+    if n_samples == 0:
+        return []
+    if n_samples >= len(rows):
+        return list(rows)
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["meta"]["family"]].append(row)
+    floor = max(1, min(25, n_samples // len(groups)))
+    chosen, extras, remaining = [], [], []
+    for family in sorted(groups):
+        pool = groups[family]
+        rng.shuffle(pool)
+        target = max(floor, round(len(pool) * n_samples / len(rows)))
+        chosen.extend(pool[:floor])
+        extras.extend(pool[floor:target])
+        remaining.extend(pool[target:])
+    rng.shuffle(extras)
+    chosen.extend(extras[:max(0, n_samples - len(chosen))])
+    if len(chosen) < n_samples:
+        chosen.extend(rng.sample(remaining, n_samples - len(chosen)))
+    rng.shuffle(chosen)
+    return chosen[:n_samples]
 
 
 def unpack_shards(shards, work_dir: Path, fingerprint: str, workers: int = 8):
@@ -119,7 +139,7 @@ def unpack_shards(shards, work_dir: Path, fingerprint: str, workers: int = 8):
 
     def _verify_and_extract(item):
         tar_path, expected_sha = item
-        actual_sha = _sha256_file(tar_path)
+        actual_sha = sha256_file(tar_path)
         if actual_sha != expected_sha:
             raise RuntimeError(f"SHA-256 mismatch for {tar_path}: expected {expected_sha}, got {actual_sha}")
         with tarfile.open(tar_path, "r") as tf:
@@ -187,13 +207,20 @@ def build_manifests(
                             raise RuntimeError(f"Missing recipe keys in {tf}: need {RECIPE_KEYS}")
                     else:
                         recipes_by_split[split].add(rec)
-                    samples.append(build_b1_sample(row, shard_dir, image_root))
+                    samples.append(build_sample(row, shard_dir, image_root))
         manifest = out_dir / f"{split}_qwen.jsonl"
         payload = "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in samples).encode("utf8")
         manifest.write_bytes(payload)
         counts[split] = len(samples)
         hashes[split] = hashlib.sha256(payload).hexdigest()
         print(f"Built local {manifest}: {len(samples)} samples ({n_shards} shards)", flush=True)
+        if samples:
+            outside = sum(
+                any(not 0 <= x <= limit for pt in s["meta"]["socket_quad_px"]
+                    for x, limit in zip(pt, s["meta"]["resolution"]))
+                for s in samples
+            )
+            print(f"{split}: {outside} off-image quads retained. First target: {samples[0]['target']}", flush=True)
 
     # Strict recipe-disjointness assertion across raw truth.jsonl (skipped only for single-recipe fixed-scene mode).
     tr_rec, te_rec = recipes_by_split["train"], recipes_by_split["test"]
@@ -205,13 +232,15 @@ def build_manifests(
     return counts, hashes
 
 
-def try_load_cached_manifests(manifest_dir: Path, work_dir: Path, data_root: Path, fingerprint: str, min_train: int, min_test: int):
+def try_load_cached_manifests(manifest_dir: Path, work_dir: Path, data_root: Path, fingerprint: str,
+                              min_train: int, min_test: int):
     ready_path = manifest_dir / "READY"
     if not ready_path.is_file():
         return None
     try:
         meta = json.loads(ready_path.read_text(encoding="utf8"))
-    except Exception:
+    except json.JSONDecodeError as exc:
+        print(f"Rebuilding invalid cache {ready_path}: {exc}", flush=True)
         return None
     if meta.get("fingerprint") != fingerprint or meta.get("schema") != SCHEMA_VERSION:
         return None
@@ -235,7 +264,8 @@ def try_load_cached_manifests(manifest_dir: Path, work_dir: Path, data_root: Pat
     return counts
 
 
-def publish_manifests(work_dir: Path, manifest_dir: Path, fingerprint: str, counts: dict, hashes: dict, sources: list[str] | None = None):
+def publish_manifests(work_dir: Path, manifest_dir: Path, fingerprint: str, counts: dict, hashes: dict,
+                      sources: list[str]):
     manifest_dir.mkdir(parents=True, exist_ok=True)
     if manifest_dir != work_dir:
         for split in ("train", "test"):
@@ -244,15 +274,14 @@ def publish_manifests(work_dir: Path, manifest_dir: Path, fingerprint: str, coun
             dst.write_bytes(src.read_bytes())
     ready_meta = {
         "schema": SCHEMA_VERSION,
+        "sources": sources,
         "fingerprint": fingerprint,
         "counts": counts,
         "hashes": hashes,
     }
-    if sources:
-        ready_meta["sources"] = sources
     # Write READY strictly after manifests are validated and flushed.
     (manifest_dir / "READY").write_text(json.dumps(ready_meta, indent=2) + "\n", encoding="utf8")
-    print(f"Published validated B1 manifests to {manifest_dir} (fp={fingerprint[:12]})", flush=True)
+    print(f"Published validated {SCHEMA_VERSION} manifests to {manifest_dir} (fp={fingerprint[:12]})", flush=True)
 
 
 def main():
@@ -272,7 +301,6 @@ def main():
     source_dirs = [args.tar_dir.resolve()] + [d.resolve() for d in args.extra_tar_dir]
 
     if len(source_dirs) == 1 and not args.test_only_from_first:
-        # Preserve exact legacy single-source layout and fingerprint.
         tar_dir = source_dirs[0]
         shards = _collect_tar_shards(tar_dir)
         if shards:
@@ -284,17 +312,15 @@ def main():
             truth_files = sorted(tar_dir.rglob("truth.jsonl"))
             if not truth_files:
                 raise RuntimeError(f"No completed .tar+.tar.sha256 shards or truth.jsonl found in {tar_dir}")
-            h = hashlib.sha256(f"{SCHEMA_VERSION}:{SYSTEM_PROMPT}:{USER_PROMPT}".encode("utf8"))
+            h = hashlib.sha256()
             for tf in truth_files:
-                h.update(f"{tf.relative_to(tar_dir).as_posix()}:{_sha256_file(tf)}\n".encode("utf8"))
+                h.update(f"{tf.relative_to(tar_dir).as_posix()}:{sha256_file(tf)}\n".encode("utf8"))
             fingerprint = h.hexdigest()
             data_roots = [tar_dir]
             img_root = tar_dir
     else:
         # Multi-source merge: unpack each source into an isolated part_<i> namespace under work_dir.
-        h = hashlib.sha256(
-            f"{SCHEMA_VERSION}:multi:test_first={args.test_only_from_first}:{SYSTEM_PROMPT}:{USER_PROMPT}".encode("utf8")
-        )
+        h = hashlib.sha256(f"multi:test_first={args.test_only_from_first}".encode("utf8"))
         data_roots = []
         for idx, src_dir in enumerate(source_dirs):
             part_dir = work_dir / f"part_{idx}"
@@ -311,13 +337,17 @@ def main():
         fingerprint = h.hexdigest()
         img_root = work_dir
 
+    # The unpacked images are shared; only the manifest depends on the opening definition.
+    spec = json.dumps([fingerprint, SCHEMA_VERSION, SYSTEM_PROMPT, IMAGE_QUAD_PROMPT, OPENING_SIDE_MM], sort_keys=True)
+    fingerprint = hashlib.sha256(spec.encode("utf8")).hexdigest()
+
     # Reuse persistent manifests only when fingerprint, hashes, counts, and image paths all validate.
     cached_counts = try_load_cached_manifests(
         manifest_dir, work_dir, img_root, fingerprint, args.min_train, args.min_test
     )
     if cached_counts is not None:
         print(
-            f"Reusing validated B1 manifests from {manifest_dir} (fp={fingerprint[:12]}): "
+            f"Reusing validated {SCHEMA_VERSION} manifests from {manifest_dir} (fp={fingerprint[:12]}): "
             f"train={cached_counts['train']}, test={cached_counts['test']}",
             flush=True,
         )

@@ -1,16 +1,10 @@
-"""Verify rendered shards (3D projections, visibility, nearest empty socket) and optionally export legacy dx/dy qwen.jsonl.
-
-Note: Canonical Scheme B1 training (`plug`, `socket`, `yaw_deg`) uses `train/prepare_qwen_dataset.py`.
-Use `--verify-only` for a strictly read-only integrity check that writes no files.
-"""
+"""Verify rendered shards and optionally export the same 2B Box samples used in training."""
 import argparse,json,math,struct,sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src'))
 from direction import clear_cn_pair, project, verify_mixed_row
 from recipes import HISTORICAL_SITES
-
-PROMPT='<image>估计从插头接触基准到匹配孔基准的误差。只输出JSON对象，dx为水平像素位移按整图宽归一化到1000后的整数，dy为垂直像素位移按整图高归一化到1000后的整数，右、下为正；yaw_deg为从板外正视的转角（整数度），逆时针为正，取最近等价方向。'
 
 def verify_metadata(row):
     # Frozen evaluations of the original families predate symmetry metadata.
@@ -62,6 +56,10 @@ def verify_row(root,r):
 
 def export(root,rows=None,suffix='',verify=False,write=True):
     root=Path(root)
+    if write:
+        # Verification also runs on synthesis workers without the training code.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'train'))
+        from prepare_qwen_dataset import build_sample
     if rows is None:
         rows=[json.loads(s) for s in (root/f'truth{suffix}.jsonl').read_text().splitlines() if s.strip()]
     if not rows:raise ValueError(f'No rows found in {root}')
@@ -69,25 +67,18 @@ def export(root,rows=None,suffix='',verify=False,write=True):
     for r in rows:
         if verify:verify_row(root,r)
         else:verify_metadata(r)
-        if not write:
-            continue
-        yaw=r['yaw_deg']
-        if r['family']=='Hex':yaw=(yaw+30)%60-30
-        dx,dy=(round(v/n*1000) for v,n in zip(r['delta_px'],r['resolution']))
-        action=dict(dx=dx,dy=dy,yaw_deg=round(yaw))
-        samples.append(dict(image=r['image'],conversations=[
-            {'from':'human','value':PROMPT},
-            {'from':'gpt','value':json.dumps(action,separators=(',',':'))}]))
+        if write:
+            samples.append(build_sample(r,root,root))
     if write:
         (root/f'qwen{suffix}.jsonl').write_text(
             ''.join(json.dumps(s,ensure_ascii=False)+'\n' for s in samples),encoding='utf8')
     return len(rows)
 
 def main():
-    p=argparse.ArgumentParser(description='Verify shard geometry/projections and optionally export legacy dx/dy qwen.jsonl.')
+    p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('root',nargs='?',default='output/runs/batch01')
     p.add_argument('suffix',nargs='?',default='')
-    p.add_argument('--verify',action='store_true',help='Re-verify PNG dimensions and 3D projections, then export legacy qwen.jsonl')
+    p.add_argument('--verify',action='store_true',help='Verify PNG dimensions and 3D projections, then export Box qwen.jsonl')
     p.add_argument('--verify-only',action='store_true',help='Read-only verification of PNG dimensions, 3D projections, and nearest empty socket (writes nothing)')
     a=p.parse_args()
     if a.verify_only:

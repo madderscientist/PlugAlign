@@ -1,6 +1,5 @@
-"""Online Sim-to-Real photometric + exact float-pixel geometric augmentation for B1 wrist insertion."""
+"""Online Sim-to-Real photometric and geometric augmentation for wrist insertion."""
 import io
-import json
 import math
 import random
 import zlib
@@ -8,9 +7,8 @@ import zlib
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
-
-def _clamp_1000(val: float) -> int:
-    return max(0, min(1000, round(val)))
+from box_task import target_json
+from socket_quad import order_image_quad
 
 
 def _rotate_point_ccw(x: float, y: float, cx: float, cy: float, angle_deg: float):
@@ -41,8 +39,7 @@ def _rect_inside_rotated_source(x0: float, y0: float, wc: float, hc: float, W: i
 
 def apply_exact_geometry(
     img: Image.Image,
-    tip_px,
-    sock_px,
+    points,
     rng: random.Random,
     *,
     allow_roll: bool = True,
@@ -57,9 +54,10 @@ def apply_exact_geometry(
     - Aspect ratio W:H is preserved exactly -> mating-plane relative yaw_deg is physically invariant.
     - Camera roll around the optical axis preserves plug-to-socket relative yaw_deg exactly.
     - Zero black-border pixels via analytical inverse corner check.
-    - Never clamps out-of-bounds keypoints: rejects invalid samples and falls back cleanly.
+    - Only the first two points (tip, socket axis) constrain the crop. Corners can be off-image.
     """
     W, H = img.size
+    tip_px, sock_px = points[:2]
     tx, ty = float(tip_px[0]), float(tip_px[1])
     sx, sy = float(sock_px[0]), float(sock_px[1])
     cx, cy = W * 0.5, H * 0.5
@@ -81,7 +79,7 @@ def apply_exact_geometry(
     for _ in range(10):
         scale = rng.uniform(min_crop_scale, min(1.0, s_max))
         if abs(angle_deg) < 1e-3 and scale > 0.995:
-            return img, [tx, ty], [sx, sy], False
+            return img, points, False
         wc = scale * W
         hc = scale * H
         # Compute feasible x0, y0 ranges that keep both keypoints inside margin after resize.
@@ -119,10 +117,11 @@ def apply_exact_geometry(
             (a0, b0, c0, d0, e0, f0),
             resample=Image.Resampling.BICUBIC,
         )
-        new_tx = (r_tx - x0) * (W / wc)
-        new_ty = (r_ty - y0) * (H / hc)
-        new_sx = (r_sx - x0) * (W / wc)
-        new_sy = (r_sy - y0) * (H / hc)
+        transformed = []
+        for x, y in points:
+            rx, ry = _rotate_point_ccw(x, y, cx, cy, angle_deg)
+            transformed.append([(rx - x0) * (W / wc), (ry - y0) * (H / hc)])
+        (new_tx, new_ty), (new_sx, new_sy) = transformed[:2]
         if not (
             keypoint_margin - 1.0 <= new_tx <= W - keypoint_margin + 1.0
             and keypoint_margin - 1.0 <= new_ty <= H - keypoint_margin + 1.0
@@ -130,9 +129,9 @@ def apply_exact_geometry(
             and keypoint_margin - 1.0 <= new_sy <= H - keypoint_margin + 1.0
         ):
             continue
-        return out_img, [new_tx, new_ty], [new_sx, new_sy], True
+        return out_img, transformed, True
 
-    return img, [tx, ty], [sx, sy], False
+    return img, points, False
 
 
 def _apply_motion_blur_np(arr: np.ndarray, length: int, angle_deg: float) -> np.ndarray:
@@ -307,19 +306,9 @@ def apply_photometric_sim2real(
     return im
 
 
-def sample_severity(rng: random.Random, profile: str = "sim2real") -> str:
-    """V1 (sim2real): 25% clean / 45% mild / 20% moderate / 10% hard.
-    V2 (sim2real_v2): 20% clean / 35% mild / 25% moderate / 20% hard (2x hard exposure).
-    """
+def sample_severity(rng: random.Random) -> str:
+    """Original Box training mix: 25% clean / 45% mild / 20% moderate / 10% hard."""
     u = rng.random()
-    if profile == "sim2real_v2":
-        if u < 0.20:
-            return "clean"
-        if u < 0.55:
-            return "mild"
-        if u < 0.80:
-            return "moderate"
-        return "hard"
     if u < 0.25:
         return "clean"
     if u < 0.70:
@@ -329,33 +318,25 @@ def sample_severity(rng: random.Random, profile: str = "sim2real") -> str:
     return "hard"
 
 
-def augment_b1_sample(
+def augment_sample(
     img: Image.Image,
     meta: dict,
     rng: random.Random,
     np_rng: np.random.Generator,
     *,
     severity: str | None = None,
-    profile: str = "sim2real",
-    enable_geometry: bool = True,
 ):
-    """Jointly augment PIL image and recompute exact B1 target JSON + metadata."""
-    sev = severity if severity is not None else sample_severity(rng, profile=profile)
-    tip_px = [float(meta["tip_px"][0]), float(meta["tip_px"][1])]
-    sock_px = [float(meta["target_px"][0]), float(meta["target_px"][1])]
-    yaw = float(meta["yaw_deg"])
-    if meta.get("family") == "Hex":
-        yaw = (yaw + 30.0) % 60.0 - 30.0
-
+    """Jointly augment the image, floating-point keypoints and compact JSON label."""
+    sev = severity if severity is not None else sample_severity(rng)
+    points = [meta["tip_px"], meta["target_px"], *meta["socket_quad_px"]]
     out_img = img
     geom_applied = False
-    if sev != "clean" and enable_geometry and rng.random() < 0.65:
+    if sev != "clean" and rng.random() < 0.65:
         max_roll = 8.0 if sev == "mild" else (12.0 if sev == "moderate" else 15.0)
         min_scale = 0.82 if sev == "mild" else (0.76 if sev == "moderate" else 0.72)
-        out_img, tip_px, sock_px, geom_applied = apply_exact_geometry(
+        out_img, points, geom_applied = apply_exact_geometry(
             out_img,
-            tip_px,
-            sock_px,
+            points,
             rng,
             allow_roll=True,
             max_roll_deg=max_roll,
@@ -363,20 +344,12 @@ def augment_b1_sample(
             keypoint_margin=24.0,
         )
 
+    tip_px, sock_px = points[:2]
     out_img = apply_photometric_sim2real(out_img, tip_px, sock_px, rng, np_rng, sev)
-
-    W, H = out_img.size
-    plug_1k = [_clamp_1000(tip_px[0] / W * 1000.0), _clamp_1000(tip_px[1] / H * 1000.0)]
-    sock_1k = [_clamp_1000(sock_px[0] / W * 1000.0), _clamp_1000(sock_px[1] / H * 1000.0)]
-    target_str = json.dumps({"plug": plug_1k, "socket": sock_1k, "yaw_deg": round(yaw)}, separators=(",", ":"))
-
-    new_meta = dict(meta)
     if geom_applied:
-        new_meta["resolution"] = [W, H]
-        new_meta["tip_px"] = [round(tip_px[0], 4), round(tip_px[1], 4)]
-        new_meta["target_px"] = [round(sock_px[0], 4), round(sock_px[1], 4)]
-        new_meta["delta_px"] = [round(sock_px[0] - tip_px[0], 4), round(sock_px[1] - tip_px[1], 4)]
-    return out_img, target_str, new_meta
+        meta = dict(meta, tip_px=tip_px, target_px=sock_px,
+                    socket_quad_px=order_image_quad(points[2:], out_img.size))
+    return out_img, target_json(meta), meta
 
 
 def make_deterministic_rngs(key: str, seed: int = 20261219):

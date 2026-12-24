@@ -1,12 +1,13 @@
 """Build 1,000-image Unseen OOD Corruption suite on FROZEN Part 2 (strictly disjoint corruption families from training)."""
 import argparse
-from collections import defaultdict
 import json
 from pathlib import Path
 import random
 
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
+
+from prepare_qwen_dataset import make_stratified_subset
 
 
 def apply_unseen_ood(img: Image.Image, rng: random.Random, np_rng: np.random.Generator) -> Image.Image:
@@ -81,25 +82,9 @@ def main():
     rows = [json.loads(l) for l in args.test_jsonl.read_text(encoding="utf8").splitlines() if l.strip()]
     rng = random.Random(args.seed)
     np_rng = np.random.default_rng(args.seed)
-    by_fam = defaultdict(list)
-    for r in rows:
-        by_fam[r["meta"].get("family", "unknown")].append(r)
-    fams = sorted(by_fam)
-    floor_k = max(1, min(25, args.n_samples // max(1, len(fams))))
-    chosen = []
-    leftovers = []
-    for fam in fams:
-        pool = list(by_fam[fam])
-        rng.shuffle(pool)
-        target_k = min(len(pool), max(floor_k, round(len(pool) / len(rows) * args.n_samples)))
-        take_floor = min(len(pool), floor_k)
-        chosen.extend(pool[:take_floor])
-        leftovers.extend(pool[take_floor:target_k])
-    rng.shuffle(leftovers)
-    if len(chosen) < args.n_samples:
-        chosen.extend(leftovers[: args.n_samples - len(chosen)])
-    rng.shuffle(chosen)
-    chosen = chosen[: args.n_samples]
+    if not rows or args.n_samples <= 0:
+        p.error("A nonempty manifest and positive --n-samples are required")
+    chosen = make_stratified_subset(rows, args.n_samples, rng)
 
     img_dir = args.out_root / "ood_images"
     img_dir.mkdir(parents=True, exist_ok=True)
